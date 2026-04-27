@@ -56,8 +56,5 @@ coverage.xml
 *.log
 logs/
 
-# ===== Docker =====
-# Ne pas ignorer Dockerfile/docker-compose
-
 # ===== OS =====
 Thumbs.db
