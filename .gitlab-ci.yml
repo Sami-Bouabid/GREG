@@ -1,0 +1,30 @@
+stages:
+  - test
+  - build
+  - deploy
+
+test:
+  stage: test
+  image: python:3.11
+  before_script:
+    - cd backend
+    - pip install -r requirements.txt
+    - pip install pytest
+  script:
+    - pytest
+
+build:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t backend-image ./backend
+
+deploy:
+  stage: deploy
+  image: curlimages/curl:latest
+  script:
+    - curl -X POST "$RENDER_DEPLOY_HOOK"
+  only:
+    - main
