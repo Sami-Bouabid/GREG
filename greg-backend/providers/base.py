@@ -53,3 +53,4 @@ class BaseProvider(ABC):
             "supports_audio": self.supports_audio,
             "enabled": self.is_enabled,
         }
+        
