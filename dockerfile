@@ -9,10 +9,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
  && rm -rf /var/lib/apt/lists/*
 
-COPY ./greg-backend/requirements.txt .
+COPY . .
+
 RUN pip install --no-cache-dir -r ./greg-backend/requirements.txt
 
-COPY . .
 
 EXPOSE 5000
 
