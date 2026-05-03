@@ -3,15 +3,27 @@ stages:
   - build
   - deploy
 
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
 test:
   stage: test
   image: python:3.11
   before_script:
-    - cd backend
+    - cd greg-backend
+    - pip install --upgrade pip
     - pip install -r requirements.txt
-    - pip install pytest
   script:
-    - pytest
+    - pytest -v
+  variables:
+    DEV_MODE: "true"
+    GEMINI_API_KEY: "fake-gemini"
+    GROQ_API_KEY: "fake-groq"
+    MISTRAL_API_KEY: "fake-mistral"
 
 build:
   stage: build
@@ -19,7 +31,9 @@ build:
   services:
     - docker:dind
   script:
-    - docker build -t backend-image ./backend
+    - docker build -t backend-image ./greg-backend
+  only:
+    - main
 
 deploy:
   stage: deploy
