@@ -16,4 +16,4 @@ RUN pip install --no-cache-dir -r ./greg-backend/requirements.txt
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "120", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "120", "greg-backend.app:app"]
