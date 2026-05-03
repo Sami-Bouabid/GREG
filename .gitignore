@@ -1,14 +1,63 @@
-# Python
 __pycache__/
-*.pyc
-venv/
-.env
-
-# Node.js
-node_modules/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
 dist/
-npm-debug.log*
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
 
-# OS
+# ===== Virtual Env =====
+venv/
+env/
+ENV/
+.venv/
+
+# ===== Secrets / Env =====
+.env
+.env.local
+.env.*.local
+firebase-service-account.json
+*-service-account.json
+*.pem
+*.key
+
+# ===== Tests / Coverage =====
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== Docker =====
+# Ne pas ignorer Dockerfile/docker-compose
+
+# ===== OS =====
 Thumbs.db
