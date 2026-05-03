@@ -31,7 +31,7 @@ build:
   services:
     - docker:dind
   script:
-    - docker build -t backend-image ./greg-backend
+    - docker build -t backend-image .
   only:
     - main
 
