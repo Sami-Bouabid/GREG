@@ -1,50 +1,78 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import Sidebar from './Sidebar'
 import MainChat from './MainChat'
-import { BellIcon, PersonIcon, MoonIcon, SunIcon } from '@primer/octicons-react'
+import { BellIcon, PersonIcon, MoonIcon, SunIcon, HubotIcon } from '@primer/octicons-react'
+import { fetchModels } from '../lib/api'
 
 export default function Layout({ onLogout, theme, toggleTheme, onReturnHome }) {
+  const [models, setModels] = useState([])
+  const [selectedModel, setSelectedModel] = useState(null)
+  const [currentConversationId, setCurrentConversationId] = useState(null)
+
+  useEffect(() => {
+    const loadModels = async () => {
+      try {
+        const data = await fetchModels()
+        setModels(data)
+        if (data.length > 0) {
+          setSelectedModel(data[0].id)
+        }
+      } catch (err) {
+        console.error("Failed to load models", err)
+      }
+    }
+    loadModels()
+  }, [])
+
   return (
     <div className="d-flex width-full height-full color-bg-default color-fg-default overflow-hidden">
-      <Sidebar onReturnHome={onReturnHome} />
+      <Sidebar 
+        onReturnHome={onReturnHome} 
+        onSelectConversation={setCurrentConversationId} 
+        activeConversationId={currentConversationId}
+        onNewChat={() => setCurrentConversationId(null)}
+      />
       <main className="d-flex flex-column flex-1 position-relative overflow-hidden color-bg-default">
-        <header className="d-flex flex-justify-between flex-items-center px-4 py-3 color-bg-default border-bottom color-border-default z-2" style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-          <div className="d-flex flex-items-center gap-3">
-            <button className="btn-invisible border-0 p-0" onClick={onReturnHome} style={{ cursor: 'pointer' }}>
-              <img src="/Logo_G.REG.png" alt="G.REG" style={{ height: '28px', width: 'auto', objectFit: 'contain' }} />
-            </button>
-            <div className="border-left color-border-default height-full" style={{ height: '20px', margin: '0 8px' }}></div>
-            <span className="f5 text-bold">Gemini 1.5 Pro</span>
+        <div className="Header border-bottom color-border-default">
+          <div className="Header-item d-flex flex-items-center gap-3">
+            <HubotIcon className="color-fg-muted" />
+            <select 
+              className="form-select form-select-sm f5 text-bold color-bg-transparent color-fg-default border-0" 
+              value={selectedModel || ''} 
+              onChange={(e) => setSelectedModel(e.target.value)}
+              style={{ cursor: 'pointer', outline: 'none', boxShadow: 'none' }}
+            >
+              {models.length > 0 ? (
+                models.map(m => (
+                  <option key={m.id} value={m.id} className="color-bg-default color-fg-default">{m.name}</option>
+                ))
+              ) : (
+                <option value="">Chargement...</option>
+              )}
+            </select>
           </div>
           
-          <div className="d-flex flex-items-center gap-4">
-            <div className="d-flex flex-items-center gap-3">
-              {/* Progress Ring 1 */}
-              <div className="d-flex flex-items-center gap-2 mr-3">
-                <span className="f6 color-fg-muted text-uppercase text-bold">75% RPM</span>
-              </div>
-              {/* Progress Ring 2 */}
-              <div className="d-flex flex-items-center gap-2">
-                <span className="f6 color-fg-muted text-uppercase text-bold">35% TPM</span>
-              </div>
-            </div>
-            
-            <div className="d-flex flex-items-center gap-3">
-              <button className="btn-octicon" aria-label="Toggle theme" onClick={toggleTheme}>
-                {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-              </button>
-              <button className="btn-octicon" aria-label="Notifications">
-                <BellIcon />
-              </button>
-              <button className="btn-octicon" aria-label="Profile" onClick={onLogout}>
-                <PersonIcon />
-              </button>
-            </div>
+          <div className="Header-item Header-item--full"></div>
+          
+          <div className="Header-item mr-0">
+            <button className="btn-octicon color-fg-default" aria-label="Toggle theme" title="Changer de thème" onClick={toggleTheme}>
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </button>
+            <button className="btn-octicon color-fg-default" aria-label="Notifications" title="Notifications">
+              <BellIcon />
+            </button>
+            <button className="btn-octicon color-fg-default" aria-label="Profile" onClick={onLogout} title="Déconnexion">
+              <PersonIcon />
+            </button>
           </div>
-        </header>
+        </div>
         
-        <div className="flex-1 overflow-auto">
-          <MainChat />
+        <div className="flex-1 overflow-auto color-bg-default">
+          <MainChat 
+            conversationId={currentConversationId} 
+            selectedModel={selectedModel} 
+            onConversationCreated={setCurrentConversationId} 
+          />
         </div>
       </main>
     </div>

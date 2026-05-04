@@ -1,15 +1,177 @@
+/* ==========================================================================
+   1. PRIMER CSS — loaded first
+   ========================================================================== */
 @import '@primer/css/dist/primer.css';
+@import '@primer/css/dist/markdown.css';
+
+/* ==========================================================================
+   2. GOOGLE FONTS — after Primer so it doesn't get overridden
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ==========================================================================
+   3. BASE
+   ========================================================================== */
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   height: 100vh;
-  display: flex;
-  flex-direction: column;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
 #root {
   display: flex;
   flex: 1;
   height: 100vh;
+}
+
+/* ==========================================================================
+   4. TEAL (BLEU SARCELLE) DESIGN SYSTEM
+   MUST come AFTER Primer imports to win the cascade.
+   Double-selector trick (:root:root) for maximum specificity.
+   ========================================================================== */
+
+/* --- DARK MODE --- */
+:root[data-color-mode="dark"][data-dark-theme="dark"] {
+  --color-accent-fg: #2dd4bf;
+  --color-accent-emphasis: #0d9488;
+  --color-accent-muted: rgba(45, 212, 191, 0.4);
+  --color-accent-subtle: rgba(13, 148, 136, 0.15);
+  --color-success-fg: #2dd4bf;
+  --color-success-emphasis: #0d9488;
+  --color-success-muted: rgba(45, 212, 191, 0.4);
+  --color-success-subtle: rgba(13, 148, 136, 0.15);
+  --color-btn-primary-text: #fff;
+  --color-btn-primary-bg: #0d9488;
+  --color-btn-primary-border: rgba(240,246,252,0.1);
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: #0f766e;
+  --color-btn-primary-hover-border: rgba(240,246,252,0.1);
+  --color-btn-primary-selected-bg: #115e59;
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+  --color-btn-primary-disabled-text: rgba(255,255,255,0.5);
+  --color-btn-primary-disabled-bg: rgba(13,148,136,0.6);
+  --color-btn-primary-disabled-border: rgba(240,246,252,0.1);
+  --color-btn-primary-icon: #fff;
+}
+
+/* --- LIGHT MODE --- */
+:root[data-color-mode="light"][data-light-theme="light"] {
+  --color-accent-fg: #0f766e;
+  --color-accent-emphasis: #0d9488;
+  --color-accent-muted: rgba(13, 148, 136, 0.4);
+  --color-accent-subtle: rgba(13, 148, 136, 0.08);
+  --color-success-fg: #0f766e;
+  --color-success-emphasis: #0d9488;
+  --color-success-muted: rgba(13, 148, 136, 0.4);
+  --color-success-subtle: rgba(13, 148, 136, 0.1);
+  --color-btn-primary-text: #fff;
+  --color-btn-primary-bg: #0d9488;
+  --color-btn-primary-border: #0d9488;
+  --color-btn-primary-shadow: 0 0 transparent;
+  --color-btn-primary-inset-shadow: 0 0 transparent;
+  --color-btn-primary-hover-bg: #0f766e;
+  --color-btn-primary-hover-border: #0f766e;
+  --color-btn-primary-selected-bg: #115e59;
+  --color-btn-primary-selected-shadow: 0 0 transparent;
+  --color-btn-primary-disabled-text: rgba(255,255,255,0.5);
+  --color-btn-primary-disabled-bg: rgba(13,148,136,0.4);
+  --color-btn-primary-disabled-border: transparent;
+  --color-btn-primary-icon: #fff;
+}
+
+/* ==========================================================================
+   5. BUTTON FONT — Both modes
+   ========================================================================== */
+
+.btn-primary {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  background-color: #0d9488 !important;
+  border-color: #0d9488 !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:hover {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+}
+
+.btn-primary:active,
+.btn-primary:focus {
+  background-color: #115e59 !important;
+  border-color: #115e59 !important;
+}
+
+.btn-primary:disabled,
+.btn-primary[disabled] {
+  background-color: rgba(13, 148, 136, 0.4) !important;
+  border-color: transparent !important;
+  color: rgba(255,255,255,0.5) !important;
+}
+
+/* Accent text color — direct class overrides */
+.color-fg-accent {
+  color: #2dd4bf !important;
+}
+
+[data-color-mode="light"] .color-fg-accent {
+  color: #0f766e !important;
+}
+
+/* ==========================================================================
+   6. LIGHT MODE — Header adaptive (light bar instead of always-black)
+   ========================================================================== */
+
+[data-color-mode="light"] .Header {
+  background-color: #f6f8fa !important;
+  border-bottom: 1px solid var(--color-border-default) !important;
+}
+
+/* ==========================================================================
+   7. LABELS & BADGES — Teal
+   ========================================================================== */
+
+.Label--success,
+.Label--accent,
+.Label--done {
+  background-color: var(--color-accent-subtle) !important;
+  color: var(--color-accent-fg) !important;
+  border-color: var(--color-accent-muted) !important;
+}
+
+/* ==========================================================================
+   8. CHAT — Avatar teal bg
+   ========================================================================== */
+
+.color-bg-sponsors-premium {
+  background-color: #0f766e !important;
+}
+
+/* ==========================================================================
+   9. SIDENAV — Active teal highlight
+   ========================================================================== */
+
+.SideNav-item[aria-current="page"] {
+  background-color: var(--color-accent-subtle) !important;
+  border-left-color: var(--color-accent-emphasis) !important;
+}
+
+/* ==========================================================================
+   10. MARKDOWN — Transparent bg
+   ========================================================================== */
+
+.markdown-body {
+  background-color: transparent !important;
+}
+
+/* ==========================================================================
+   11. LINKS
+   ========================================================================== */
+
+a.color-fg-accent:hover {
+  text-decoration: underline !important;
 }

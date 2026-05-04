@@ -1,9 +1,11 @@
 import React, { useState } from 'react'
 import { PersonIcon, UnmuteIcon } from '@primer/octicons-react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 export default function ChatMessage({ message }) {
   const [isPlaying, setIsPlaying] = useState(false)
-  const isAI = message.role === 'ai'
+  const isAI = message.role === 'ai' || message.role === 'assistant'
 
   const handleTTS = () => {
     if (!('speechSynthesis' in window)) {
@@ -23,44 +25,48 @@ export default function ChatMessage({ message }) {
   }
 
   return (
-    <div className={`d-flex gap-4 mb-5 ${!isAI ? 'flex-row-reverse' : ''}`}>
-      <div className="flex-shrink-0 mt-1">
+    <div className="TimelineItem pt-0 pb-4">
+      <div className="TimelineItem-avatar">
         {isAI ? (
-          <img src="/Logo_G.REG.png" alt="G.REG" style={{ height: '36px', width: 'auto', objectFit: 'contain' }} />
+          <div className="avatar circle color-bg-sponsors-premium d-flex flex-justify-center flex-items-center" style={{ width: '32px', height: '32px' }}>
+            <img src="/Logo_G.REG.png" alt="G.REG" style={{ height: '20px', width: 'auto', objectFit: 'contain' }} />
+          </div>
         ) : (
-          <div className="color-bg-subtle border color-border-default rounded-2 d-flex flex-justify-center flex-items-center" style={{ width: '36px', height: '36px' }}>
-            <PersonIcon className="color-fg-accent" />
+          <div className="avatar circle color-bg-default border color-border-default d-flex flex-justify-center flex-items-center" style={{ width: '32px', height: '32px' }}>
+            <PersonIcon className="color-fg-muted" />
           </div>
         )}
       </div>
       
-      <div className={`d-flex flex-column gap-1 ${!isAI ? 'text-right flex-items-end' : ''}`} style={{ maxWidth: '85%' }}>
-        <div className={`d-flex flex-items-center mb-2 px-1 ${!isAI ? 'flex-row-reverse' : ''}`}>
-          <span className={`f5 text-bold text-uppercase ${isAI ? 'color-fg-accent' : 'color-fg-default'}`} style={{ letterSpacing: '0.05em' }}>
-            {isAI ? 'Obsidian Architect' : 'Administrator'}
-          </span>
-          <span className={`f6 color-fg-muted ${isAI ? 'ml-4' : 'mr-4'}`}>12:45 PM</span>
-        </div>
-        
-        <div 
-          className={`f4 p-4 rounded-3 text-left ${isAI ? 'color-bg-transparent px-0' : 'color-bg-subtle'}`} 
-          style={{ lineHeight: '1.6' }}
-        >
-          {message.content}
-        </div>
-        
-        {isAI && (
-          <div className="d-flex gap-2 mt-1">
-            <button 
-              className={`btn-octicon f6 ${isPlaying ? 'color-fg-accent' : ''}`} 
-              onClick={handleTTS}
-              aria-label="Lire le message à voix haute"
-              title="Text-to-Speech"
-            >
-              <UnmuteIcon />
-            </button>
+      <div className="TimelineItem-body">
+        <div className="Box color-shadow-small">
+          <div className="Box-header d-flex flex-items-center color-bg-subtle color-border-default">
+            <h3 className="Box-title flex-auto f5 text-normal">
+              <strong>{isAI ? (message.model_id || 'Obsidian Architect') : 'Administrator'}</strong>
+              <span className="color-fg-muted text-normal ml-1">commented</span>
+            </h3>
+            {isAI && (
+              <div className="d-flex flex-items-center">
+                <button 
+                  className={`btn-octicon p-0 ${isPlaying ? 'color-fg-accent' : 'color-fg-muted'}`} 
+                  onClick={handleTTS}
+                  aria-label="Lire le message à voix haute"
+                  title="Text-to-Speech"
+                >
+                  <UnmuteIcon />
+                </button>
+              </div>
+            )}
           </div>
-        )}
+          
+          <div className="Box-body">
+            <div className="markdown-body f5">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {message.content}
+              </ReactMarkdown>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )
