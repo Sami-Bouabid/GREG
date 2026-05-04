@@ -12,3 +12,4 @@ from .base import BaseProvider, ProviderError, ProviderRateLimitError  # noqa: F
 from . import gemini  # noqa: F401
 from . import groq  # noqa: F401
 from . import mistral  # noqa: F401
+from . import dev_echo  # noqa: F401

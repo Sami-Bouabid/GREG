@@ -4,8 +4,9 @@ Lance avec : gunicorn --bind 0.0.0.0:5000 app:app
 Ou en dev    : python app.py
 """
 import logging
+from pathlib import Path
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 
 from config import Config
@@ -24,14 +25,12 @@ logger = logging.getLogger(__name__)
 
 
 def create_app() -> Flask:
-    app = Flask(__name__)
-    CORS(app)
+    static_dir = Path(__file__).resolve().parent / "static"
+    app = Flask(__name__, static_folder=str(static_dir), static_url_path="")
+    CORS(app, resources={r"/*": {"origins": Config.FRONTEND_ORIGINS}})
 
     if not Config.DEV_MODE:
-        try:
-            init_firebase()
-        except Exception as e:
-            logger.error("Firebase init failed: %s", e)
+        init_firebase()
 
     app.register_blueprint(messages_bp)
     app.register_blueprint(conversations_bp)
@@ -42,6 +41,8 @@ def create_app() -> Flask:
 
     @app.get("/")
     def index():
+        if static_dir.exists() and (static_dir / "index.html").exists():
+            return send_from_directory(app.static_folder, "index.html")
         return jsonify(
             {
                 "service": "greg-backend",
@@ -55,6 +56,20 @@ def create_app() -> Flask:
                 ],
             }
         ), 200
+
+    @app.get("/<path:path>")
+    def serve_spa(path: str):
+        if path.startswith("api/") or path == "health":
+            return jsonify({"error": "Not Found"}), 404
+
+        target = static_dir / path
+        if target.exists() and target.is_file():
+            return send_from_directory(app.static_folder, path)
+
+        if static_dir.exists() and (static_dir / "index.html").exists():
+            return send_from_directory(app.static_folder, "index.html")
+
+        return jsonify({"error": "Not Found"}), 404
 
     return app
 

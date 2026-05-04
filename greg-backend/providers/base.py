@@ -15,6 +15,35 @@ class ProviderTimeoutError(ProviderError):
     """L'API distante n'a pas répondu dans les temps."""
 
 
+def has_real_api_key(value: Optional[str]) -> bool:
+    """Ignore placeholders commonly found in .env.example files."""
+    if not value:
+        return False
+
+    normalized = value.strip().lower()
+    if not normalized:
+        return False
+
+    placeholder_values = {
+        "xxx",
+        "your_api_key",
+        "your-gemini-api-key",
+        "your-groq-api-key",
+        "your-mistral-api-key",
+        "your_gemini_api_key",
+        "your_groq_api_key",
+        "your_mistral_api_key",
+        "changeme",
+    }
+    if normalized in placeholder_values:
+        return False
+
+    if normalized.startswith("your_") or normalized.startswith("your-"):
+        return False
+
+    return True
+
+
 class BaseProvider(ABC):
     """Interface commune pour les providers LLM."""
 

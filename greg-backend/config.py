@@ -9,6 +9,11 @@ class Config:
     FLASK_ENV = os.getenv("FLASK_ENV", "production")
     PORT = int(os.getenv("PORT", "5000"))
     DEV_MODE = os.getenv("DEV_MODE", "false").lower() == "true"
+    FRONTEND_ORIGINS = [
+        origin.strip()
+        for origin in os.getenv("FRONTEND_ORIGINS", "*").split(",")
+        if origin.strip()
+    ]
 
     # Firebase
     FIREBASE_SERVICE_ACCOUNT = os.getenv("FIREBASE_SERVICE_ACCOUNT")
@@ -19,6 +24,6 @@ class Config:
     # Ordre de fallback
     FALLBACK_ORDER = [
         m.strip()
-        for m in os.getenv("FALLBACK_ORDER", "gemini,groq,mistral").split(",")
+        for m in os.getenv("FALLBACK_ORDER", "gemini,groq,mistral,dev-echo").split(",")
         if m.strip()
     ]
