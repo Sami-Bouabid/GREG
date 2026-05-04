@@ -13,6 +13,7 @@ COPY . .
 
 RUN pip install --no-cache-dir -r ./greg-backend/requirements.txt
 
+WORKDIR /app/greg-backend
 
 EXPOSE 5000
 
