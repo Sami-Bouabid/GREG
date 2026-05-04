@@ -7,6 +7,7 @@ from .base import (
     ProviderError,
     ProviderRateLimitError,
     ProviderTimeoutError,
+    has_real_api_key,
 )
 from .registry import register
 from config import Config
@@ -32,7 +33,7 @@ class GeminiProvider(BaseProvider):
 
     @property
     def is_enabled(self) -> bool:
-        return bool(self.api_key and genai)
+        return bool(has_real_api_key(self.api_key) and genai)
 
     def call(self, prompt: str, file: Optional[dict] = None) -> str:
         if not self.is_enabled:

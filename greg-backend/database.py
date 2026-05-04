@@ -4,6 +4,7 @@ import uuid
 
 from firebase_admin import firestore
 
+from config import Config
 from firebase_client import get_db
 
 
@@ -206,6 +207,21 @@ def decrement_quota(user_id: str, model_id: str, tokens_used: int = 0) -> None:
     db = get_db()
     doc_id = _quota_doc_id(user_id, model_id)
     ref = db.collection("model_quotas").document(doc_id)
+    if Config.DEV_MODE:
+        snap = ref.get()
+        if not snap.exists:
+            get_or_create_quota(user_id, model_id)
+            snap = ref.get()
+        current = snap.to_dict() or {}
+        ref.update(
+            {
+                "rpm_remaining": max(0, current.get("rpm_remaining", 0) - 1),
+                "rpd_remaining": max(0, current.get("rpd_remaining", 0) - 1),
+                "tpm_remaining": max(0, current.get("tpm_remaining", 0) - (tokens_used or 0)),
+            }
+        )
+        return
+
     ref.update(
         {
             "rpm_remaining": firestore.Increment(-1),

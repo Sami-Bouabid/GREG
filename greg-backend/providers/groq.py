@@ -9,6 +9,7 @@ from .base import (
     ProviderError,
     ProviderRateLimitError,
     ProviderTimeoutError,
+    has_real_api_key,
 )
 from .registry import register
 from config import Config
@@ -29,7 +30,7 @@ class GroqProvider(BaseProvider):
 
     @property
     def is_enabled(self) -> bool:
-        return bool(self.api_key)
+        return has_real_api_key(self.api_key)
 
     def call(self, prompt: str, file: Optional[dict] = None) -> str:
         if not self.is_enabled:
