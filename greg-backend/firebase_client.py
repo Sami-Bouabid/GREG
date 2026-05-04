@@ -80,26 +80,29 @@ class _DevFirestore:
     def collection(self, name):
         return _DevCollection(self._store, name)
 
-
 def init_firebase():
-    """Initialise firebase_admin une seule fois et retourne le client Firestore."""
     global _app, _db
-
     if _app is not None:
         return _db
-
     if Config.DEV_MODE:
-        logger.warning("DEV_MODE activé : Firebase non initialisé. N'utilisez pas en prod.")
+        logger.warning("DEV_MODE activé : Firebase non initialisé.")
         return None
 
-    service_account_path = Config.FIREBASE_SERVICE_ACCOUNT
-    if not service_account_path or not os.path.exists(service_account_path):
-        raise RuntimeError(
-            f"FIREBASE_SERVICE_ACCOUNT introuvable : {service_account_path}. "
-            "Téléchargez le JSON depuis Firebase Console > Paramètres > Comptes de service."
-        )
+    service_account = Config.FIREBASE_SERVICE_ACCOUNT
+    if not service_account:
+        raise RuntimeError("FIREBASE_SERVICE_ACCOUNT non défini.")
 
-    cred = credentials.Certificate(service_account_path)
+    # JSON direct dans la variable d'environnement
+    if service_account.strip().startswith("{"):
+        import json
+        cred_dict = json.loads(service_account)
+        cred = credentials.Certificate(cred_dict)
+    # Chemin vers un fichier (usage local)
+    elif os.path.exists(service_account):
+        cred = credentials.Certificate(service_account)
+    else:
+        raise RuntimeError(f"FIREBASE_SERVICE_ACCOUNT introuvable : {service_account}")
+
     _app = firebase_admin.initialize_app(cred)
     _db = firestore.client()
     logger.info("Firebase Admin initialisé.")
