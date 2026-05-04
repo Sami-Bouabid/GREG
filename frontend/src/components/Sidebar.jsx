@@ -55,7 +55,7 @@ export default function Sidebar({ onReturnHome, onSelectConversation, activeConv
               aria-current={activeConversationId === conv.id ? 'page' : undefined}
             >
               <CommentDiscussionIcon className="color-fg-muted" /> 
-              <span className="f6 css-truncate css-truncate-target flex-1">{conv.title || 'Nouvelle conversation'}</span>
+              <span className="f6 css-truncate css-truncate-target flex-1">{conv.premier_message || 'Nouvelle conversation'}</span>
             </button>
           ))}
           {conversations.length === 0 && (
